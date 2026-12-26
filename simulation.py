@@ -1,7 +1,7 @@
 
 import numpy as np
 
--# Constantes physiques
+# Constantes physiques
 c = 3e8
 eta = 376.73
 
