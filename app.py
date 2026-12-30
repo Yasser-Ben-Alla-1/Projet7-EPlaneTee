@@ -1,5 +1,5 @@
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, jsonify, Response
 import numpy as np
 import matplotlib
 
@@ -496,5 +496,243 @@ def accueil():
 
 
 if __name__ == "__main__":
+
+# ============================================
+# API : CALCUL EN TEMPS REEL
+# ============================================
+
+    
+# ============================================
+# CALCULS ELECTROMAGNETIQUES EN DIRECT
+# ============================================
+
+    @app.route("/api/live")
+    def api_live():
+
+        try:
+            f_ghz = float(request.args.get("f", 10))
+            a_mm = float(request.args.get("a", 22.86))
+            b_mm = float(request.args.get("b", 10.16))
+
+            if min(f_ghz, a_mm, b_mm) <= 0:
+                raise ValueError
+
+            c = 3e8
+            eta = 376.73
+
+            # Conversion en unites SI
+            f = f_ghz * 1e9
+            a = a_mm * 1e-3
+            b = b_mm * 1e-3
+
+            # Frequencies de coupure
+            fc10 = c / (2 * a)
+            fc20 = c / a
+            fc01 = c / (2 * b)
+
+            lambda0 = c / f
+
+            # Si la frequence est sous la coupure
+            if f <= fc10:
+
+                return jsonify({
+                    "ok": True,
+                    "propagating": False,
+                    "fc10": fc10 / 1e9,
+                    "fc20": fc20 / 1e9,
+                    "fc01": fc01 / 1e9,
+                    "lambda0": lambda0 * 1000,
+                    "lambda_g": None,
+                    "beta": None,
+                    "impedance": None,
+                    "regime": "Sous la frequence de coupure"
+                })
+
+            # Grandeurs du mode TE10
+            facteur = np.sqrt(1 - (fc10 / f)**2)
+
+            lambda_g = lambda0 / facteur
+            beta = 2 * np.pi / lambda_g
+            impedance = eta / facteur
+
+            # Verification du regime
+            fc_superieur = min(fc20, fc01)
+
+            if f < fc_superieur:
+                regime = "Regime monomode TE10"
+            else:
+                regime = "Propagation multimode possible"
+
+            return jsonify({
+                "ok": True,
+                "propagating": True,
+                "fc10": fc10 / 1e9,
+                "fc20": fc20 / 1e9,
+                "fc01": fc01 / 1e9,
+                "lambda0": lambda0 * 1000,
+                "lambda_g": lambda_g * 1000,
+                "beta": beta,
+                "impedance": impedance,
+                "regime": regime
+            })
+
+        except (ValueError, TypeError):
+            return jsonify({
+                "ok": False,
+                "message": "Parametres invalides."
+            }), 400
+
+
+    # ============================================
+    # GENERATION DU GRAPHIQUE DYNAMIQUE
+    # ============================================
+
+    @app.route("/graph-live.png")
+    def graph_live():
+
+        try:
+            f_ghz = float(request.args.get("f", 10))
+            a_mm = float(request.args.get("a", 22.86))
+            b_mm = float(request.args.get("b", 10.16))
+
+            if min(f_ghz, a_mm, b_mm) <= 0:
+                raise ValueError
+
+        except (ValueError, TypeError):
+            return "Parametres invalides", 400
+
+        c = 3e8
+
+        a = a_mm * 1e-3
+        b = b_mm * 1e-3
+
+        fc10 = c / (2 * a) / 1e9
+        fc20 = c / a / 1e9
+        fc01 = c / (2 * b) / 1e9
+
+        fc_superieur = min(fc20, fc01)
+
+        # Domaine frequentiel
+        f_debut = fc10 * 1.002
+        f_fin = max(15.0, f_ghz * 1.15, fc10 * 1.4)
+
+        frequences = np.linspace(f_debut, f_fin, 350)
+
+        # Longueur d'onde guidee
+        lambda0 = 300 / frequences
+
+        lambda_g = lambda0 / np.sqrt(
+            1 - (fc10 / frequences)**2
+        )
+
+        # Constante de propagation
+        beta = 2 * np.pi / (lambda_g * 1e-3)
+
+        # Creation du graphique
+        fig, axes = plt.subplots(2, 1, figsize=(10, 7))
+
+        rouge = "#490000"
+        vert = "#02380C"
+        or_fonce = "#664401"
+
+        # Premier graphique
+        axes[0].plot(
+            frequences,
+            lambda_g,
+            color=rouge,
+            linewidth=2.5,
+            label="Lambda g"
+        )
+
+        axes[0].axvline(
+            fc10,
+            color=or_fonce,
+            linestyle="--",
+            label="Coupure TE10"
+        )
+
+        axes[0].axvline(
+            f_ghz,
+            color=vert,
+            linestyle=":",
+            linewidth=2.5,
+            label="Frequence selectionnee"
+        )
+
+        axes[0].axvline(
+            fc_superieur,
+            color="#777777",
+            linestyle="-.",
+            label="Mode superieur"
+        )
+
+        axes[0].set_title("Longueur d'onde guidee")
+        axes[0].set_xlabel("Frequence (GHz)")
+        axes[0].set_ylabel("Lambda g (mm)")
+        axes[0].legend()
+        axes[0].grid(True, alpha=0.25)
+
+        # Deuxieme graphique
+        axes[1].plot(
+            frequences,
+            beta,
+            color=vert,
+            linewidth=2.5,
+            label="Constante beta"
+        )
+
+        axes[1].axvline(
+            fc10,
+            color=or_fonce,
+            linestyle="--",
+            label="Coupure TE10"
+        )
+
+        axes[1].axvline(
+            f_ghz,
+            color=rouge,
+            linestyle=":",
+            linewidth=2.5,
+            label="Frequence selectionnee"
+        )
+
+        axes[1].axvline(
+            fc_superieur,
+            color="#777777",
+            linestyle="-.",
+            label="Mode superieur"
+        )
+
+        axes[1].set_title("Constante de propagation")
+        axes[1].set_xlabel("Frequence (GHz)")
+        axes[1].set_ylabel("Beta (rad/m)")
+        axes[1].legend()
+        axes[1].grid(True, alpha=0.25)
+
+        fig.suptitle(
+            f"WR-90 : a={a_mm:.2f} mm, b={b_mm:.2f} mm"
+        )
+
+        fig.tight_layout()
+
+        # Conversion en image PNG
+        buffer = io.BytesIO()
+
+        fig.savefig(
+            buffer,
+            format="png",
+            dpi=140,
+            bbox_inches="tight"
+        )
+
+        plt.close(fig)
+
+        buffer.seek(0)
+
+        return Response(
+            buffer.getvalue(),
+            mimetype="image/png"
+        )
+
 
     app.run(debug=True)
