@@ -9,270 +9,201 @@
 
 <body>
 
-    <h1>DIVISEUR DE PUISSANCE EN T</h1>
-    <h2>Tee dans le plan E - Guide WR-90</h2>
+<h1>DIVISEUR DE PUISSANCE EN T</h1>
 
-    <p>
-        Projet 7 - Guides d'ondes et dispositifs hyperfrequences
-    </p>
+<h2>Tee dans le plan E - Guide WR-90</h2>
 
-    <hr>
-
-    <h2>1. Parametres du systeme</h2>
-
-    <form method="POST">
-
-        <p>
-            Frequence de fonctionnement (GHz) :
-            <input type="number" name="frequence"
-                   value="{{ frequence }}" step="0.1" min="0.1" required>
-        </p>
-
-        <p>
-            Largeur du guide a (mm) :
-            <input type="number" name="largeur"
-                   value="{{ largeur }}" step="0.01" min="0.1" required>
-        </p>
-
-        <p>
-            Hauteur du guide b (mm) :
-            <input type="number" name="hauteur"
-                   value="{{ hauteur }}" step="0.01" min="0.1" required>
-        </p>
-
-        <button type="submit">Calculer</button>
-
-    </form>
-
-    <hr>
-
-    <h2>2. Caracteristiques electromagnetiques du guide</h2>
-
-    {% if resultats is not none %}
-
-        <p>
-            Frequence de coupure :
-            {{ (resultats["fc"] / 1e9) | round(3) }} GHz
-        </p>
-
-        <p>
-            Longueur d'onde dans l'air :
-            {{ (resultats["lambda_0"] * 1000) | round(3) }} mm
-        </p>
-
-        <p>
-            Longueur d'onde guidee :
-            {{ (resultats["lambda_g"] * 1000) | round(3) }} mm
-        </p>
-
-        <p>
-            Constante de propagation :
-            {{ resultats["beta"] | round(3) }} rad/m
-        </p>
-
-        <p>
-            Impedance modale TE :
-            {{ resultats["Z_TE"] | round(3) }} Ohms
-        </p>
-
-        <p><strong>Regime de propagation : TE10 propagatif</strong></p>
-
-    {% else %}
-
-        <p>
-            Attention : la frequence est inferieure ou egale
-            a la frequence de coupure.
-        </p>
-
-        <p>Le mode TE10 ne se propage pas.</p>
-
-    {% endif %}
-
-    <hr>
-
-    <h2>3. Diviseur de puissance dans le plan E</h2>
-
-    <h3>Matrice S du Tee E</h3>
-
-    <table border="1" cellpadding="8">
-
-        {% for ligne in S_E %}
-        <tr>
-            {% for valeur in ligne %}
-            <td>{{ "%.4f"|format(valeur) }}</td>
-            {% endfor %}
-        </tr>
-        {% endfor %}
-
-    </table>
-
-    <h3>Repartition de puissance</h3>
-
-    <p>Puissance normalisee sortie 2 :
-        {{ (P2 * 100) | round(2) }} %
-    </p>
-
-    <p>Puissance normalisee sortie 3 :
-        {{ (P3 * 100) | round(2) }} %
-    </p>
-
-    <p>Phase sortie 2 : {{ phase2 }} degres</p>
-
-    <p>Phase sortie 3 : {{ phase3 }} degres</p>
-
-    <h3>Dephasage entre les sorties</h3>
-
-    <p><strong>{{ delta }} degres</strong></p>
-
-    <hr>
-
-    <h2>4. Comparaison avec le Tee dans le plan H</h2>
-
-    <h3>Matrice S du Tee H</h3>
-
-    <table border="1" cellpadding="8">
-
-        {% for ligne in S_H %}
-        <tr>
-            {% for valeur in ligne %}
-            <td>{{ "%.4f"|format(valeur) }}</td>
-            {% endfor %}
-        </tr>
-        {% endfor %}
-
-    </table>
-
-    <table border="1" cellpadding="8">
-
-        <tr>
-            <th>Caracteristique</th>
-            <th>Tee E</th>
-            <th>Tee H</th>
-        </tr>
-
-        <tr>
-            <td>Puissance sortie 2</td>
-            <td>{{ (P2 * 100) | round(2) }} %</td>
-            <td>{{ (P2_H * 100) | round(2) }} %</td>
-        </tr>
-
-        <tr>
-            <td>Puissance sortie 3</td>
-            <td>{{ (P3 * 100) | round(2) }} %</td>
-            <td>{{ (P3_H * 100) | round(2) }} %</td>
-        </tr>
-
-        <tr>
-            <td>Dephasage</td>
-            <td>{{ delta }} degres</td>
-            <td>{{ delta_H }} degres</td>
-        </tr>
-
-    </table>
-
-    <hr>
-
-    <h2>5. Interpretation des resultats</h2>
-
-    <p>
-        Le Tee dans le plan E permet une division equilibree
-        de la puissance dans le modele ideal.
-        Les deux signaux de sortie sont en opposition de phase
-        avec un dephasage de 180 degres.
-    </p>
-
-    <p>
-        Le Tee dans le plan H permet egalement une division
-        equilibree, mais les deux signaux de sortie sont en phase.
-    </p>
-
-    <hr>
-
-    <h2>6. Conclusion</h2>
-
-    <p>
-        Le diviseur de puissance dans le plan E est adapte
-        aux applications necessitant deux signaux de meme amplitude
-        et de phases opposees.
-    </p>
-
-    <p>
-        Les matrices S utilisees representent un modele ideal
-        de reference. Elles ne constituent pas une simulation
-        electromagnetique de la jonction reelle.
-    </p>
-
-    <hr>
-
-    <p>Projet 7 - Filiere GSR</p>
-
-</body>
-</html>
+<p>Projet 7 - Guides d'ondes et dispositifs hyperfrequences</p>
+<p>Filiere : GSR</p>
 
 <hr>
 
-<h2>7. Evolution frequentielle des parametres S</h2>
+<h2>1. Parametres du systeme</h2>
 
-<h3>Modules des parametres S (dB)</h3>
+<form method="POST">
+
+    <p>
+        Frequence de fonctionnement (GHz) :
+        <input type="number" name="frequence"
+               value="{{ frequence }}" step="0.1" min="0.1" required>
+    </p>
+
+    <p>
+        Largeur du guide a (mm) :
+        <input type="number" name="largeur"
+               value="{{ largeur }}" step="0.01" min="0.1" required>
+    </p>
+
+    <p>
+        Hauteur du guide b (mm) :
+        <input type="number" name="hauteur"
+               value="{{ hauteur }}" step="0.01" min="0.1" required>
+    </p>
+
+    <button type="submit">Calculer</button>
+
+</form>
+
+{% if erreur %}
+    <p><strong>{{ erreur }}</strong></p>
+{% endif %}
+
+<hr>
+
+<h2>2. Caracteristiques electromagnetiques du guide</h2>
+
+{% if resultats is not none %}
+
+    <p>
+        Frequence de coupure TE10 :
+        {{ (resultats["fc"] / 1e9) | round(3) }} GHz
+    </p>
+
+    <p>
+        Longueur d'onde dans l'air :
+        {{ (resultats["lambda_0"] * 1000) | round(3) }} mm
+    </p>
+
+    <p>
+        Longueur d'onde guidee :
+        {{ (resultats["lambda_g"] * 1000) | round(3) }} mm
+    </p>
+
+    <p>
+        Constante de propagation :
+        {{ resultats["beta"] | round(3) }} rad/m
+    </p>
+
+    <p>
+        Impedance modale TE :
+        {{ resultats["Z_TE"] | round(3) }} Ohms
+    </p>
+
+    <p><strong>Regime : propagation du mode TE10.</strong></p>
+
+{% else %}
+
+    <p>
+        La frequence est inferieure ou egale a la frequence
+        de coupure. Le mode TE10 ne se propage pas.
+    </p>
+
+{% endif %}
+
+<hr>
+
+<h2>3. Diviseur de puissance dans le plan E</h2>
+
+<h3>Matrice S du Tee E</h3>
+
+<table border="1" cellpadding="8">
+
+    {% for ligne in S_E %}
+    <tr>
+        {% for valeur in ligne %}
+        <td>{{ "%.4f"|format(valeur) }}</td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+
+</table>
+
+<h3>Caracteristiques des sorties</h3>
+
+<p>Puissance normalisee sortie 2 :
+    {{ (P2 * 100) | round(2) }} %
+</p>
+
+<p>Puissance normalisee sortie 3 :
+    {{ (P3 * 100) | round(2) }} %
+</p>
+
+<p>Phase sortie 2 : {{ phase2 }} degres</p>
+
+<p>Phase sortie 3 : {{ phase3 }} degres</p>
+
+<p>Dephasage entre les sorties : <strong>{{ delta }} degres</strong></p>
+
+<hr>
+
+<h2>4. Comparaison avec le Tee dans le plan H</h2>
+
+<h3>Matrice S du Tee H</h3>
+
+<table border="1" cellpadding="8">
+
+    {% for ligne in S_H %}
+    <tr>
+        {% for valeur in ligne %}
+        <td>{{ "%.4f"|format(valeur) }}</td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+
+</table>
+
+<table border="1" cellpadding="8">
+
+    <tr>
+        <th>Caracteristique</th>
+        <th>Tee E</th>
+        <th>Tee H</th>
+    </tr>
+
+    <tr>
+        <td>Puissance sortie 2</td>
+        <td>{{ (P2 * 100) | round(2) }} %</td>
+        <td>{{ (P2_H * 100) | round(2) }} %</td>
+    </tr>
+
+    <tr>
+        <td>Puissance sortie 3</td>
+        <td>{{ (P3 * 100) | round(2) }} %</td>
+        <td>{{ (P3_H * 100) | round(2) }} %</td>
+    </tr>
+
+    <tr>
+        <td>Dephasage</td>
+        <td>{{ delta }} degres</td>
+        <td>{{ delta_H }} degres</td>
+    </tr>
+
+</table>
+
+<hr>
+
+<h2>5. Evolution frequentielle des parametres S</h2>
 
 <img
     src="data:image/png;base64,{{ graphique_s }}"
-    alt="Graphiques des parametres S"
+    alt="Evolution frequentielle des parametres S"
     width="800"
 >
 
 <p>
-    Le premier graphique presente les modules de S11,
-    S21 et S31. Le deuxieme presente les phases des
-    deux signaux de sortie.
-</p>
-
-<p>
-    Le modele ideal utilise suppose des coefficients
-    independants de la frequence. Les courbes sont donc
-    constantes sur la bande et constituent une reference
-    theorique, et non la reponse mesuree de la jonction.
+    Les courbes sont issues du modele ideal de la matrice S.
+    Elles constituent une reference theorique et non une
+    simulation de la jonction reelle.
 </p>
 
 <hr>
 
-<h2>8. Etude parametrique du guide WR-90</h2>
-
-<h3>Influence de la frequence sur la propagation</h3>
+<h2>6. Etude parametrique de la propagation</h2>
 
 <img
     src="data:image/png;base64,{{ graphique_parametrique }}"
-    alt="Etude parametrique du guide WR-90"
+    alt="Etude parametrique de la propagation"
     width="800"
 >
 
-<h3>Interpretation des resultats</h3>
-
 <p>
-    La longueur d'onde guidee diminue lorsque la frequence
-    augmente dans la bande de fonctionnement.
-</p>
-
-<p>
-    La constante de propagation beta augmente avec la frequence.
-</p>
-
-<p>
-    A proximite de la frequence de coupure, la longueur d'onde
-    guidee devient tres grande et la constante de propagation
-    tend vers zero.
-</p>
-
-<p>
-    Ces resultats sont obtenus a partir du modele theorique
-    du mode TE10 dans un guide rectangulaire rempli d'air.
+    La longueur d'onde guidee diminue avec la frequence.
+    La constante de propagation augmente avec la frequence.
 </p>
 
 <hr>
 
-<h2>9. Influence des dimensions du guide</h2>
-
-<h3>Variation des frequences de coupure</h3>
+<h2>7. Influence des dimensions du guide</h2>
 
 <img
     src="data:image/png;base64,{{ graphique_dimensions }}"
@@ -280,21 +211,220 @@
     width="900"
 >
 
-<h3>Interpretation</h3>
-
 <p>
-    Lorsque la largeur du guide augmente, les frequences
-    de coupure TE10 et TE20 diminuent.
+    L'augmentation de la largeur diminue les frequences
+    de coupure TE10 et TE20.
 </p>
 
 <p>
-    Lorsque la hauteur augmente, la frequence de coupure
-    TE01 diminue.
+    L'augmentation de la hauteur diminue la frequence
+    de coupure TE01.
+</p>
+
+<hr>
+
+<h2>8. Etude d'optimisation</h2>
+
+<h3>Objectif</h3>
+
+<p>
+    Rechercher les dimensions permettant au mode TE10
+    de se propager dans la bande 8,2 a 12,4 GHz,
+    tout en maintenant les modes superieurs au-dessus
+    de cette bande.
+</p>
+
+<h3>Contraintes de conception</h3>
+
+<p>
+    Frequence minimale : 8,2 GHz.
 </p>
 
 <p>
-    Le choix des dimensions du WR-90 permet de conserver
-    le fonctionnement monomode dans sa bande usuelle
-    de 8,2 a 12,4 GHz.
+    Frequence maximale : 12,4 GHz.
 </p>
 
+<p>
+    La largeur et la hauteur sont choisies en conservant
+    le rapport b/a du guide WR-90.
+</p>
+
+<h3>Resultats de l'optimisation</h3>
+
+<table border="1" cellpadding="8">
+
+    <tr>
+        <th>Grandeur</th>
+        <th>Valeur optimale</th>
+    </tr>
+
+    <tr>
+        <td>Largeur a</td>
+        <td>{{ optimisation["a_mm"] | round(3) }} mm</td>
+    </tr>
+
+    <tr>
+        <td>Hauteur b</td>
+        <td>{{ optimisation["b_mm"] | round(3) }} mm</td>
+    </tr>
+
+    <tr>
+        <td>Frequence de coupure TE10</td>
+        <td>{{ optimisation["fc10"] | round(3) }} GHz</td>
+    </tr>
+
+    <tr>
+        <td>Frequence de coupure TE20</td>
+        <td>{{ optimisation["fc20"] | round(3) }} GHz</td>
+    </tr>
+
+    <tr>
+        <td>Frequence de coupure TE01</td>
+        <td>{{ optimisation["fc01"] | round(3) }} GHz</td>
+    </tr>
+
+</table>
+
+<h3>Verification des marges</h3>
+
+<p>
+    Marge sous la bande pour TE10 :
+    {{ optimisation["marge_basse"] | round(3) }} GHz
+</p>
+
+<p>
+    Marge au-dessus de la bande pour les modes superieurs :
+    {{ optimisation["marge_haute"] | round(3) }} GHz
+</p>
+
+<p>
+    Marge minimale obtenue :
+    {{ optimisation["marge_minimale"] | round(3) }} GHz
+</p>
+
+<img
+    src="data:image/png;base64,{{ graphique_optimisation }}"
+    alt="Graphique d'optimisation des dimensions"
+    width="800"
+>
+
+<p>
+    L'optimisation cherche a equilibrer la marge permettant
+    la propagation du mode TE10 et celle precedant l'apparition
+    du premier mode superieur.
+</p>
+
+<hr>
+
+<h2>9. Bilan des performances</h2>
+
+<table border="1" cellpadding="8">
+
+    <tr>
+        <th>Critere</th>
+        <th>Objectif</th>
+        <th>Modele ideal</th>
+    </tr>
+
+    <tr>
+        <td>Guide utilise</td>
+        <td>WR-90</td>
+        <td>WR-90</td>
+    </tr>
+
+    <tr>
+        <td>Frequence centrale</td>
+        <td>10 GHz</td>
+        <td>10 GHz</td>
+    </tr>
+
+    <tr>
+        <td>Puissance sortie 2</td>
+        <td>50 %</td>
+        <td>{{ (P2 * 100) | round(2) }} %</td>
+    </tr>
+
+    <tr>
+        <td>Puissance sortie 3</td>
+        <td>50 %</td>
+        <td>{{ (P3 * 100) | round(2) }} %</td>
+    </tr>
+
+    <tr>
+        <td>Dephasage</td>
+        <td>180 degres</td>
+        <td>{{ delta }} degres</td>
+    </tr>
+
+</table>
+
+<p>
+    Les objectifs de division equilibree et de dephasage
+    sont satisfaits par le modele ideal utilise.
+</p>
+
+<hr>
+
+<h2>10. Limites du modele</h2>
+
+<p>
+    Les guides sont supposes remplis d'air et constitues
+    de parois parfaitement conductrices.
+</p>
+
+<p>
+    Les matrices S utilisees correspondent a un modele ideal
+    de reference. Elles ne dependent pas des dimensions
+    saisies dans le formulaire.
+</p>
+
+<p>
+    Les graphiques des parametres S ne representent donc
+    pas la reponse electromagnetique reelle de la jonction.
+</p>
+
+<p>
+    L'optimisation effectuee concerne les dimensions du guide
+    rectangulaire et non la geometrie complete du raccordement
+    en T. Une simulation electromagnetique de la jonction
+    sera necessaire pour determiner ses performances reelles.
+</p>
+
+<hr>
+
+<h2>11. Conclusion generale</h2>
+
+<p>
+    Ce mini-projet a permis d'etudier le fonctionnement
+    d'un diviseur de puissance en T dans le plan E.
+</p>
+
+<p>
+    Le modele ideal montre une division equilibree de la
+    puissance entre les deux sorties, avec un dephasage
+    de 180 degres.
+</p>
+
+<p>
+    L'etude a egalement permis d'analyser la propagation
+    dans le guide WR-90, les frequences de coupure,
+    les constantes de propagation et l'influence
+    des dimensions du guide.
+</p>
+
+<p>
+    La comparaison avec le Tee dans le plan H montre
+    que ce dernier produit deux signaux en phase dans
+    le modele ideal.
+</p>
+
+<hr>
+
+<p>
+    Projet 7 - Guides d'ondes et dispositifs hyperfrequences
+</p>
+
+<p>Filiere GSR</p>
+
+</body>
+</html>
